@@ -422,7 +422,7 @@ local function buildStage(card)
   local door = text(st, 10, "muted", "CENTER"); door:SetPoint("TOPLEFT", st, "TOPLEFT", MAP_X + MAP_W / 2 - 40, -(MAP_Y + MAP_H - 14)); door:SetWidth(80); door:SetText("Eingang")
   -- Linke Spalte: Phase und ihre Faehigkeiten
   S.caption = UI.wrap(text(st, 13, "bone", "LEFT", "display"), 124, 40); S.caption:SetPoint("TOPLEFT", st, "TOPLEFT", 10, -10)
-  S.abil = UI.wrap(text(st, 10, "text", "LEFT"), 124, 250); S.abil:SetPoint("TOPLEFT", st, "TOPLEFT", 10, -58)
+  S.abil = UI.wrap(text(st, 11, "bone", "LEFT"), 124, 250); S.abil:SetPoint("TOPLEFT", st, "TOPLEFT", 10, -58)
   -- Ereignisname ueber der Karte
   S.banner = text(st, 15, "warn", "CENTER", "display"); S.banner:SetPoint("TOPLEFT", st, "TOPLEFT", MAP_X, -(MAP_Y + 6)); S.banner:SetWidth(MAP_W); S.banner:Hide()
   -- Ringe, Figuren
@@ -439,14 +439,14 @@ local function buildStage(card)
   local ly = -32
   for _, j in ipairs(RG.JOBS) do
     local d = dot(st, 9, j.color); d:SetPoint("TOPLEFT", st, "TOPLEFT", LEG_X, ly)
-    local lb = text(st, 11, "text", "LEFT"); lb:SetPoint("TOPLEFT", st, "TOPLEFT", LEG_X + 16, ly + 1); lb:SetText(j.name); lb:SetWidth(110)
+    local lb = text(st, 12, "bone", "LEFT"); lb:SetPoint("TOPLEFT", st, "TOPLEFT", LEG_X + 16, ly + 1); lb:SetText(j.name); lb:SetWidth(110)
     ly = ly - 20
   end
   local wd = dot(st, 6, { 0.80, 0.45, 0.25 }); wd:SetPoint("TOPLEFT", st, "TOPLEFT", LEG_X + 1, ly - 1)
-  local wl = text(st, 11, "text", "LEFT"); wl:SetPoint("TOPLEFT", st, "TOPLEFT", LEG_X + 16, ly + 1); wl:SetText("Whelps"); wl:SetWidth(110)
+  local wl = text(st, 12, "bone", "LEFT"); wl:SetPoint("TOPLEFT", st, "TOPLEFT", LEG_X + 16, ly + 1); wl:SetText("Whelps"); wl:SetWidth(110)
   ly = ly - 20
   local bd = dot(st, 12, { 0.86, 0.22, 0.18 }); bd:SetPoint("TOPLEFT", st, "TOPLEFT", LEG_X - 1, ly - 1)
-  local bl = text(st, 11, "text", "LEFT"); bl:SetPoint("TOPLEFT", st, "TOPLEFT", LEG_X + 16, ly + 1); bl:SetText("Onyxia"); bl:SetWidth(110)
+  local bl = text(st, 12, "bone", "LEFT"); bl:SetPoint("TOPLEFT", st, "TOPLEFT", LEG_X + 16, ly + 1); bl:SetText("Onyxia"); bl:SetWidth(110)
   S.info = UI.wrap(text(st, 11, "bone", "LEFT", "medium"), 124, 52); S.info:SetPoint("TOPLEFT", st, "TOPLEFT", LEG_X, -(STAGE_H - 140))
   local note = UI.wrap(text(st, 10, "muted", "LEFT"), 124, 70); note:SetPoint("TOPLEFT", st, "TOPLEFT", LEG_X, -(STAGE_H - 84))
   note:SetText("Die Karte ist ein Ausschnitt von Onyxias Hort. Wege und Zeiten sind schematisch.")
@@ -515,7 +515,7 @@ local function buildControls(card)
     pb:SetScript("OnLeave", function(self) if ol then ol(self) end; untip() end)
     S.phaseBtns[i] = pb
   end
-  local src = UI.wrap(text(card, 10, "muted", "LEFT"), STAGE_W, 28); src:SetPoint("TOPLEFT", card, "TOPLEFT", 14, y - 114)
+  local src = UI.wrap(text(card, 11, "text", "LEFT"), STAGE_W, 28); src:SetPoint("TOPLEFT", card, "TOPLEFT", 14, y - 114)
   src:SetText("Quelle: Classic WoW Forever (classicwowforever.com/boss-guides/onyxia/), CC BY 4.0, Stand 17.11.2026. Taktik und Karte sind schematisch und für WoW Forever (1.60.1) im Spiel nicht geprüft.")
 end
 
@@ -547,7 +547,7 @@ local function buildJobPage(page)
     blk:SetPoint("TOPLEFT", page, "TOPLEFT", 0, -190 - (i - 1) * 66)
     blk.surf = surface(blk, "panel2", 8, "line")
     blk.name = text(blk, 12, "muted", "LEFT", "medium"); blk.name:SetPoint("TOPLEFT", blk, "TOPLEFT", 10, -6); blk.name:SetWidth(330)
-    blk.body = UI.wrap(text(blk, 11, "text", "LEFT"), 334, 44); blk.body:SetPoint("TOPLEFT", blk, "TOPLEFT", 10, -22)
+    blk.body = UI.wrap(text(blk, 12, "bone", "LEFT"), 334, 44); blk.body:SetPoint("TOPLEFT", blk, "TOPLEFT", 10, -22)
     blk:EnableMouse(true)
     blk:SetScript("OnEnter", function(self) tip(self, blockTip(i)) end)
     blk:SetScript("OnLeave", untip)
@@ -562,7 +562,7 @@ local function buildJobPage(page)
       S.Seek((self.kill.t or abilityTime(self.kill.name)) - 1.2); S.Play()
     end)
     kb:SetPoint("TOPLEFT", page, "TOPLEFT", (k - 1) * 119, -476)
-    kb.label = text(kb, 11, { 1, 0.62, 0.45 }, "CENTER", "medium"); kb.label:SetPoint("CENTER", kb, "CENTER", 0, 0); kb.label:SetWidth(108)
+    kb.label = text(kb, 12, { 1, 0.7, 0.55 }, "CENTER", "medium"); kb.label:SetPoint("CENTER", kb, "CENTER", 0, 0); kb.label:SetWidth(108)
     kb:SetScript("OnEnter", function(self)
       self.st.hover = true; self.apply()
       local a = self.kill and RG.AbilityInfo(boss(), self.kill.name)
