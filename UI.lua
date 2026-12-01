@@ -210,6 +210,10 @@ end
 -- Weiches Nachziehen (jede Bildaktualisierung): Hervorhebung der Aufgabenkarten, Fensteroptik
 function S.Animate(dt)
   S.clock = S.clock + dt
+  if RG.DB().mode ~= "raids" then
+    if S.fade and S.fade < 1 then S.fade = math.min(1, S.fade + dt * 5); pcall(S.frame.SetAlpha, S.frame, S.fade) end
+    return
+  end
   if S.playing then
     S.t = S.t + dt * (RG.DB().speed or 1)
     if S.t >= Scene.DURATION then S.t = Scene.DURATION; S.playing = false; S.RefreshControls() end
@@ -372,16 +376,26 @@ function S.RefreshControls()
   for v, b in pairs(S.speedBtns) do b:SetActive(v == sp) end
 end
 
+function S.SetMode(mode)
+  RG.DB().mode = (mode == "dungeons") and "dungeons" or "raids"
+  S.Refresh()
+end
+
 function S.Refresh()
   if not S.frame then return end
   local db = RG.DB()
+  for id, btn in pairs(S.modeBtns) do btn:SetActive(id == db.mode) end
+  setShown(S.raidPane, db.mode == "raids"); setShown(S.dunPane, db.mode == "dungeons")
+  if db.mode == "dungeons" then
+    if RG.DUI then RG.DUI.Refresh() end
+    return
+  end
   local b = boss()
   if not db.class then
     local mine = RG.MyClass()
     if mine then RG.Select(mine) else RG.Select("MAGE", "ranged") end
   end
-  S.title:SetText(b.name)
-  S.sub:SetText(b.place .. "  ·  " .. b.players .. " Spieler  ·  Raid ab " .. b.opens)
+  S.info:SetText(b.place .. "\n" .. b.players .. " Spieler\nRaid ab " .. b.opens)
   for id, tb in pairs(S.tabBtns) do tb:SetActive(id == db.tab) end
   setShown(S.pageJob, db.tab == "job"); setShown(S.pageClasses, db.tab == "classes"); setShown(S.pageGuild, db.tab == "guild")
   if db.tab == "job" then refreshJob() elseif db.tab == "classes" then refreshClasses() else refreshGuild() end
@@ -433,7 +447,8 @@ local function buildStage(card)
   ly = ly - 20
   local bd = dot(st, 12, { 0.86, 0.22, 0.18 }); bd:SetPoint("TOPLEFT", st, "TOPLEFT", LEG_X - 1, ly - 1)
   local bl = text(st, 11, "text", "LEFT"); bl:SetPoint("TOPLEFT", st, "TOPLEFT", LEG_X + 16, ly + 1); bl:SetText("Onyxia"); bl:SetWidth(110)
-  local note = UI.wrap(text(st, 10, "muted", "LEFT"), 124, 90); note:SetPoint("TOPLEFT", st, "TOPLEFT", LEG_X, -(STAGE_H - 100))
+  S.info = UI.wrap(text(st, 11, "bone", "LEFT", "medium"), 124, 52); S.info:SetPoint("TOPLEFT", st, "TOPLEFT", LEG_X, -(STAGE_H - 140))
+  local note = UI.wrap(text(st, 10, "muted", "LEFT"), 124, 70); note:SetPoint("TOPLEFT", st, "TOPLEFT", LEG_X, -(STAGE_H - 84))
   note:SetText("Die Karte ist ein Ausschnitt von Onyxias Hort. Wege und Zeiten sind schematisch.")
 end
 
@@ -645,22 +660,36 @@ function S.Create()
   UI.glow(hdr, "BOTTOM", 16, -3, 0.9)
   local logo = hdr:CreateTexture(nil, "ARTWORK"); logo:SetSize(60, 60); logo:SetPoint("TOPLEFT", hdr, "TOPLEFT", 16, -8); logo:SetTexture(LOGO)
   local title = text(hdr, 24, "bone", "LEFT", "display"); title:SetPoint("TOPLEFT", hdr, "TOPLEFT", 86, -14); title:SetText("RaidGuide")
-  local slogan = text(hdr, 12, "muted", "LEFT", "display"); slogan:SetPoint("TOPLEFT", hdr, "TOPLEFT", 88, -44); slogan:SetText("Dein Job im Boss-Kampf")
+  local slogan = text(hdr, 12, "muted", "LEFT", "display"); slogan:SetPoint("TOPLEFT", hdr, "TOPLEFT", 88, -44); slogan:SetText("Raids und Dungeons")
   local close = UI.Button(hdr, "×", 30, 30, "danger", function() f:Hide() end)
   close:SetPoint("TOPRIGHT", hdr, "TOPRIGHT", -16, -16)
-  local bossBtn = UI.Button(hdr, "Onyxia", 110, 30, true, function() end)   -- weitere Bosse: hier je ein Knopf (RG.BOSS_ORDER)
-  bossBtn:SetPoint("RIGHT", close, "LEFT", -10, 0)
-  S.bossBtn = bossBtn
+  -- Bereiche: Raids | Dungeons
+  S.modeBtns = {}
+  local prevb = close
+  for k = 2, 1, -1 do
+    local m = ({ { "raids", "Raids" }, { "dungeons", "Dungeons" } })[k]
+    local mb = UI.Button(hdr, m[2], 130, 30, false, function() S.SetMode(m[1]) end)
+    mb:SetPoint("RIGHT", prevb, "LEFT", k == 2 and -24 or -6, 0)
+    S.modeBtns[m[1]] = mb; prevb = mb
+  end
 
-  -- Linke Karte: Titel, Karte, Steuerung
-  local lc = UI.card(f, 16, -88, 598, 556)
-  S.title = text(lc, 16, "accentHi", "LEFT", "display"); S.title:SetPoint("TOPLEFT", lc, "TOPLEFT", 18, -14); S.title:SetWidth(120)
-  S.sub = text(lc, 11, "muted", "RIGHT"); S.sub:SetPoint("TOPRIGHT", lc, "TOPRIGHT", -18, -17); S.sub:SetWidth(430)
+  -- Bereich Raids: Karte und Steuerung links, Job rechts
+  local rp = create("Frame", nil, f); rp:SetSize(WIDTH, HEIGHT); rp:SetPoint("TOPLEFT", f, "TOPLEFT", 0, 0)
+  S.raidPane = rp
+  local lc = UI.card(rp, 16, -88, 598, 556)
+  S.raidBtns = {}
+  for k, e in ipairs(RG.RAID_LIST) do
+    local rb = UI.Button(lc, e.name, 130, 26, false, function() end)
+    rb:SetPoint("TOPLEFT", lc, "TOPLEFT", 14 + (k - 1) * 136, -10)
+    if e.available then rb:SetActive(true) else rb.label:SetTextColor(C.muted[1], C.muted[2], C.muted[3]) end
+    S.raidBtns[k] = rb
+  end
+  local rnote = text(lc, 10, "muted", "RIGHT"); rnote:SetPoint("TOPRIGHT", lc, "TOPRIGHT", -16, -17); rnote:SetWidth(170); rnote:SetText("weitere Raids folgen")
   buildStage(lc)
   buildControls(lc)
 
   -- Rechte Karte: Reiter
-  local rc = UI.card(f, 626, -88, 378, 556)
+  local rc = UI.card(rp, 626, -88, 378, 556)
   S.tabBtns = {}
   for k, tdef in ipairs({ { "job", "Mein Job" }, { "classes", "Klassen" }, { "guild", "Gilde" } }) do
     local b = UI.Button(rc, tdef[2], 112, 28, false, function() S.SetTab(tdef[1]) end)
@@ -671,6 +700,11 @@ function S.Create()
   S.pageClasses = create("Frame", nil, rc); S.pageClasses:SetSize(352, 500); S.pageClasses:SetPoint("TOPLEFT", rc, "TOPLEFT", 14, -50)
   S.pageGuild = create("Frame", nil, rc); S.pageGuild:SetSize(352, 500); S.pageGuild:SetPoint("TOPLEFT", rc, "TOPLEFT", 14, -50)
   buildJobPage(S.pageJob); buildClassesPage(S.pageClasses); buildGuildPage(S.pageGuild)
+
+  -- Bereich Dungeons (DungeonUI.lua)
+  local dp = create("Frame", nil, f); dp:SetSize(WIDTH, HEIGHT); dp:SetPoint("TOPLEFT", f, "TOPLEFT", 0, 0)
+  S.dunPane = dp
+  if RG.DUI then RG.DUI.Build(dp, { pickButton = pickButton, tip = tip, untip = untip }) end
 
   f:SetScript("OnUpdate", function(_, dt) S.Animate(dt or 0) end)
   f:SetScript("OnShow", function()

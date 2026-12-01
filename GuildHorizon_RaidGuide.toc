@@ -1,17 +1,19 @@
 ## Interface: 16001
 ## Title: GuildHorizon RaidGuide
 ## Title-deDE: GuildHorizon RaidGuide
-## Notes: Boss-Guide fuer GuildHorizon: Onyxia als Animation mit Phasen, dazu dein Job je Klasse und Rolle. Benoetigt GuildHorizon.
-## Notes-deDE: Boss-Guide für GuildHorizon: Onyxia als Animation mit Phasen, dazu dein Job je Klasse und Rolle. Benötigt GuildHorizon.
+## Notes: Guide fuer GuildHorizon, getrennt nach Raids (Onyxia als Animation mit deinem Job je Klasse) und Dungeons (Scholomance: Eingang, Bosse, Quests, Loot). Benoetigt GuildHorizon.
+## Notes-deDE: Guide für GuildHorizon, getrennt nach Raids (Onyxia als Animation mit deinem Job je Klasse) und Dungeons (Scholomance: Eingang, Bosse, Quests, Loot). Benötigt GuildHorizon.
 ## Author: ITWebSystems
-## Version: 0.1.1
+## Version: 0.2.0
 ## Dependencies: GuildHorizon
 ## LoadOnDemand: 1
 ## SavedVariables: GuildHorizonRaidGuideDB
 ## IconTexture: Interface\AddOns\GuildHorizon_RaidGuide\Media\logo
 
 Data.lua
+Dungeons\scholomance.lua
 Scene.lua
 Core.lua
+DungeonUI.lua
 UI.lua
 Slash.lua

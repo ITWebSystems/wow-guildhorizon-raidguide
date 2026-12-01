@@ -145,3 +145,35 @@ function RG.AbilityInfo(boss, name)
   for _, a in ipairs(boss.abilities) do if a.name == name then return a end end
   return nil
 end
+
+-- ---------------------------------------------------------------- Raids und Dungeons (Listen)
+-- Raids: nur Onyxia hat Daten. Barrow Deeps und Hyjal Summit stehen als Raids auf classicwowforever.com, sind hier noch nicht uebernommen.
+RG.RAID_LIST = {
+  { id = "onyxia", name = "Onyxia", available = true },
+  { id = "barrow-deeps", name = "Barrow Deeps", available = false },
+  { id = "hyjal-summit", name = "Hyjal Summit", available = false },
+}
+-- Dungeons laut der Liste "Dungeons nach Stufe" der Quelle (deutsche Namen, Stufenbereiche); Daten gibt es nur, wo Dungeons/<id>.lua existiert.
+RG.DUNGEON_LIST = {
+  { id = "maraudon", name = "Maraudon", min = 45, max = 57 },
+  { id = "sunken-temple", name = "Versunkener Tempel", min = 50, max = 60 },
+  { id = "blackrock-depths", name = "Blackrocktiefen", min = 52, max = 60 },
+  { id = "blackrock-spire", name = "Blackrockspitze", min = 55, max = 60 },
+  { id = "scholomance", name = "Scholomance", min = 58, max = 60 },
+  { id = "stratholme", name = "Stratholme", min = 58, max = 60 },
+  { id = "dire-maul", name = "Düsterbruch", min = 58, max = 60 },
+}
+RG.DUNGEON_BY_ID = {}
+for _, e in ipairs(RG.DUNGEON_LIST) do RG.DUNGEON_BY_ID[e.id] = e end
+
+local MONTHS = { "Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember" }
+-- Daten eines Dungeons (Dungeons/<id>.lua, Schluessel mit Unterstrich) oder nil; ergaenzt "updatedText" (z. B. "8. November 2026")
+function RG.DungeonData(id)
+  local key = type(id) == "string" and (id:gsub("-", "_")) or nil
+  local d = key and RG.DUNGEONS and RG.DUNGEONS[key]
+  if d and not d.updatedText then
+    local y, m, day = tostring(d.updated or ""):match("^(%d+)-(%d+)-(%d+)$")
+    d.updatedText = y and (tonumber(day) .. ". " .. (MONTHS[tonumber(m)] or m) .. " " .. y) or tostring(d.updated or "")
+  end
+  return d
+end

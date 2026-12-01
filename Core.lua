@@ -5,7 +5,7 @@
 local ADDON, RG = ...
 
 RG.ADDON = ADDON or "GuildHorizon_RaidGuide"
-RG.VERSION = "0.1.1"        -- synchron mit ## Version in der .toc (Test prueft das)
+RG.VERSION = "0.2.0"        -- synchron mit ## Version in der .toc (Test prueft das)
 RG.API_MIN = 1              -- benoetigte Version von GuildHorizonAPI
 
 local function say(msg)
@@ -22,7 +22,8 @@ if type(API) ~= "table" or type(API.GetRoster) ~= "function" or (tonumber(API.ve
 end
 RG.api = API
 
--- Gespeicherte Daten (SavedVariables GuildHorizonRaidGuideDB): boss, class, job, tab, speed, ui (Fensterposition)
+-- Gespeicherte Daten (SavedVariables GuildHorizonRaidGuideDB): mode (raids|dungeons), boss, class, job, tab, speed, ui (Fensterposition),
+-- dungeon, chapter, dclass (Klassenfilter), faction (Questfilter), boss_n (gewaehlter Dungeon-Boss)
 function RG.DB()
   local db = GuildHorizonRaidGuideDB
   if type(db) ~= "table" then db = {}; GuildHorizonRaidGuideDB = db end
@@ -32,6 +33,13 @@ function RG.DB()
     if db.job ~= nil and not (db.class and RG.CanDo(db.class, db.job)) then db.job = nil end
     if db.tab ~= "job" and db.tab ~= "classes" and db.tab ~= "guild" then db.tab = "job" end
     if db.speed ~= 0.5 and db.speed ~= 1 and db.speed ~= 2 then db.speed = 1 end
+    if db.mode ~= "raids" and db.mode ~= "dungeons" then db.mode = "raids" end
+    if not RG.DUNGEON_BY_ID[db.dungeon] then db.dungeon = "scholomance" end
+    local okc = { entrance = true, bosses = true, quests = true, loot = true, notes = true }
+    if not okc[db.chapter] then db.chapter = "entrance" end
+    if db.dclass ~= nil and not RG.CLASS_BY_ID[db.dclass] then db.dclass = nil end
+    if db.faction ~= nil and db.faction ~= "Alliance" and db.faction ~= "Horde" then db.faction = nil end
+    if type(db.boss_n) ~= "number" or db.boss_n < 1 then db.boss_n = 1 end
     db.cleaned = true
   end
   return db
