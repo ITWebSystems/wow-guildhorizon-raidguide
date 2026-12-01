@@ -5,7 +5,7 @@
 local ADDON, RG = ...
 
 RG.ADDON = ADDON or "GuildHorizon_RaidGuide"
-RG.VERSION = "0.1.0"        -- synchron mit ## Version in der .toc (Test prueft das)
+RG.VERSION = "0.1.1"        -- synchron mit ## Version in der .toc (Test prueft das)
 RG.API_MIN = 1              -- benoetigte Version von GuildHorizonAPI
 
 local function say(msg)

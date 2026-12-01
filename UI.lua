@@ -14,7 +14,12 @@ RG.UI = S
 
 local WIDTH, HEIGHT = 1020, 660
 local STAGE_W, STAGE_H = 570, 340
-local ROOM_X, ROOM_Y, ROOM_W, ROOM_H = 10, 30, 550, 300
+-- Kartenbild (Seitenverhaeltnis 290:330) in der Mitte; der begehbare Boden der Kammer (ROOM) ist ein Teilstueck davon
+local MAP_W, MAP_H, MAP_X, MAP_Y = 290, 330, 140, 5
+local ROOM_X, ROOM_Y = MAP_X + 0.14 * MAP_W, MAP_Y + 0.07 * MAP_H
+local ROOM_W, ROOM_H = 0.72 * MAP_W, 0.88 * MAP_H
+local LEG_X = 440
+local MAPTEX = "Interface\\AddOns\\" .. (RG.ADDON or "GuildHorizon_RaidGuide") .. "\\Media\\lair"
 local LOGO = "Interface\\AddOns\\" .. (RG.ADDON or "GuildHorizon_RaidGuide") .. "\\Media\\logo"
 local KIND_COLOR = { front = { 0.92, 0.26, 0.20 }, tail = { 0.96, 0.58, 0.20 }, breath = { 1.0, 0.36, 0.12 }, crack = { 1.0, 0.62, 0.20 } }
 local GUILD_ROWS = 13
@@ -131,7 +136,7 @@ function S.Render()
       local x, y, a = Scene.State(e, t)
       place(m, x, y)
       if e.kind == "boss" then
-        local sz = air and 40 or 34
+        local sz = air and 32 or 26
         if m.size ~= sz then m.size = sz; m:SetSize(sz, sz) end
         m.n:SetColor(air and { 0.98, 0.50, 0.36 } or { 0.86, 0.22, 0.18 })
       end
@@ -161,7 +166,7 @@ function S.Render()
   local rg = Scene.Ring(t)
   if rg and S.markers[rg.id] then
     local x, y = Scene.State(Scene.BY_ID[rg.id], t)
-    local sz = lerp(16, 58, rg.u)
+    local sz = lerp(12, 44, rg.u)
     S.fire:SetSize(sz, sz); place(S.fire, x, y); S.fire:Show(); S.fire.n:SetColor({ 1, 0.5, 0.2 }, 0.55 * (1 - rg.u))
   else S.fire:Hide() end
   -- Gefahrenflaechen
@@ -191,7 +196,13 @@ function S.OnPhase()
   local b = boss()
   local p = b.phases[S.phase]
   if not p then return end
-  S.caption:SetText(p.name .. "  ·  " .. p.range)
+  S.caption:SetText(p.name .. "\n" .. p.range)
+  local lines = {}
+  for _, a in ipairs(b.abilities) do
+    if a.phase == p.id then lines[#lines + 1] = a.name .. "\n" .. a.rule .. "\n" end
+  end
+  if #lines == 0 then lines[1] = p.text end
+  S.abil:SetText(table.concat(lines, "\n"))
   for i, btn in ipairs(S.phaseBtns) do btn.st.sel = (i == S.phase); btn.apply() end
   for i in ipairs(S.blocks) do S.goal[i] = (i == S.phase) and 1 or 0 end
 end
@@ -385,45 +396,45 @@ local function buildStage(card)
   st:SetSize(STAGE_W, STAGE_H); st:SetPoint("TOPLEFT", card, "TOPLEFT", 14, -42)
   st.surf = surface(st, "bg", 10, "line")
   S.stage = st
-  -- Raum
-  local room = rectTex(st, "BORDER")
-  room:SetPoint("TOPLEFT", st, "TOPLEFT", ROOM_X, -ROOM_Y); room:SetSize(ROOM_W, ROOM_H)
-  UI.reg(function() local c = C.panel2; colorTex(room, c[1], c[2], c[3], 0.9) end)
-  -- Hoehlen
-  for _, side in ipairs({ "west", "east" }) do
-    local cv = Scene.CAVES[side]
-    local t = rectTex(st, "ARTWORK")
-    placeRect(t, cv[1], cv[2], cv[3], cv[4]); colorTex(t, 0.05, 0.04, 0.05, 0.95)
-    local lb = text(st, 10, "muted", "CENTER")
-    local px, py = roomXY(cv[1] + cv[3] / 2, cv[2] + cv[4] + 0.01)
-    lb:SetPoint("TOP", st, "TOPLEFT", px, -py); lb:SetWidth(70); lb:SetText(side == "west" and "Höhle West" or "Höhle Ost")
-  end
-  -- Wand und Tuer
-  local wall = text(st, 10, "muted", "CENTER"); wall:SetPoint("TOP", st, "TOP", 0, -ROOM_Y - 2); wall:SetWidth(200); wall:SetText("Rückwand")
-  local door = text(st, 10, "muted", "CENTER"); door:SetPoint("BOTTOM", st, "BOTTOM", 0, 6); door:SetWidth(200); door:SetText("Tür")
+  -- Karte von Onyxias Hort (Media/lair.tga, Ausschnitt der Kammer); eigene Ebene unter Flaechen und Figuren
+  local mapf = create("Frame", nil, st); mapf:SetSize(MAP_W, MAP_H); mapf:SetPoint("TOPLEFT", st, "TOPLEFT", MAP_X, -MAP_Y)
+  local mt = mapf:CreateTexture(nil, "ARTWORK"); mt:SetAllPoints(mapf); mt:SetTexture(MAPTEX)
+  S.mapTex = mt
+  local ovf = create("Frame", nil, st); ovf:SetSize(MAP_W, MAP_H); ovf:SetPoint("TOPLEFT", st, "TOPLEFT", MAP_X, -MAP_Y)
   -- Gefahrenflaechen (unter den Figuren)
   for _, id in ipairs({ "front", "tail", "breath", "crack1", "crack2", "crack3", "crack4", "crack5" }) do
-    local t = rectTex(st, "ARTWORK"); colorTex(t, 1, 1, 1, 0); t:Hide(); S.overlays[id] = t
+    local t = rectTex(ovf, "ARTWORK"); colorTex(t, 1, 1, 1, 0); t:Hide(); S.overlays[id] = t
   end
-  -- Kopf der Karte
-  S.caption = text(st, 13, "bone", "LEFT", "display"); S.caption:SetPoint("TOPLEFT", st, "TOPLEFT", 12, -8); S.caption:SetWidth(360)
-  S.banner = text(st, 15, "warn", "RIGHT", "display"); S.banner:SetPoint("TOPRIGHT", st, "TOPRIGHT", -12, -8); S.banner:SetWidth(190); S.banner:Hide()
+  local door = text(st, 10, "muted", "CENTER"); door:SetPoint("TOPLEFT", st, "TOPLEFT", MAP_X + MAP_W / 2 - 40, -(MAP_Y + MAP_H - 14)); door:SetWidth(80); door:SetText("Eingang")
+  -- Linke Spalte: Phase und ihre Faehigkeiten
+  S.caption = UI.wrap(text(st, 13, "bone", "LEFT", "display"), 124, 40); S.caption:SetPoint("TOPLEFT", st, "TOPLEFT", 10, -10)
+  S.abil = UI.wrap(text(st, 10, "text", "LEFT"), 124, 250); S.abil:SetPoint("TOPLEFT", st, "TOPLEFT", 10, -58)
+  -- Ereignisname ueber der Karte
+  S.banner = text(st, 15, "warn", "CENTER", "display"); S.banner:SetPoint("TOPLEFT", st, "TOPLEFT", MAP_X, -(MAP_Y + 6)); S.banner:SetWidth(MAP_W); S.banner:Hide()
   -- Ringe, Figuren
   S.fire = dot(st, 20, { 1, 0.5, 0.2 }); S.fire:Hide()
-  S.ring = dot(st, 24, C.accentHi); S.ring:Hide()
+  S.ring = dot(st, 20, C.accentHi); S.ring:Hide()
   for _, e in ipairs(Scene.ENTITIES) do
-    local size = e.size or (e.kind == "whelp" and 8 or 13)
+    local size = e.size or (e.kind == "whelp" and 6 or 10)
     local m = dot(st, size, C.idle); m.size = size
     S.markers[e.id] = m
   end
   S.you = text(st, 11, "bone", "CENTER", "medium"); S.you:SetWidth(40); S.you:SetText("Du"); S.you:Hide()
-  -- Legende (Jobs)
-  local lx = 12
+  -- Rechte Spalte: Legende
+  local lh = text(st, 11, "muted", "LEFT"); lh:SetPoint("TOPLEFT", st, "TOPLEFT", LEG_X, -10); lh:SetText("Legende")
+  local ly = -32
   for _, j in ipairs(RG.JOBS) do
-    local d = dot(st, 8, j.color); d:SetPoint("BOTTOMLEFT", st, "BOTTOMLEFT", lx, 8)
-    local lb = text(st, 10, "muted", "LEFT"); lb:SetPoint("TOPLEFT", st, "TOPLEFT", lx + 12, -(STAGE_H - 19)); lb:SetText(j.name); lb:SetWidth(70)
-    lx = lx + 14 + math.max(46, #j.name * 6)
+    local d = dot(st, 9, j.color); d:SetPoint("TOPLEFT", st, "TOPLEFT", LEG_X, ly)
+    local lb = text(st, 11, "text", "LEFT"); lb:SetPoint("TOPLEFT", st, "TOPLEFT", LEG_X + 16, ly + 1); lb:SetText(j.name); lb:SetWidth(110)
+    ly = ly - 20
   end
+  local wd = dot(st, 6, { 0.80, 0.45, 0.25 }); wd:SetPoint("TOPLEFT", st, "TOPLEFT", LEG_X + 1, ly - 1)
+  local wl = text(st, 11, "text", "LEFT"); wl:SetPoint("TOPLEFT", st, "TOPLEFT", LEG_X + 16, ly + 1); wl:SetText("Whelps"); wl:SetWidth(110)
+  ly = ly - 20
+  local bd = dot(st, 12, { 0.86, 0.22, 0.18 }); bd:SetPoint("TOPLEFT", st, "TOPLEFT", LEG_X - 1, ly - 1)
+  local bl = text(st, 11, "text", "LEFT"); bl:SetPoint("TOPLEFT", st, "TOPLEFT", LEG_X + 16, ly + 1); bl:SetText("Onyxia"); bl:SetWidth(110)
+  local note = UI.wrap(text(st, 10, "muted", "LEFT"), 124, 90); note:SetPoint("TOPLEFT", st, "TOPLEFT", LEG_X, -(STAGE_H - 100))
+  note:SetText("Die Karte ist ein Ausschnitt von Onyxias Hort. Wege und Zeiten sind schematisch.")
 end
 
 local function buildControls(card)

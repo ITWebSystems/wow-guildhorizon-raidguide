@@ -54,7 +54,7 @@ local function build()
     kb[#kb + 1] = { 12.5 + k * 0.5, 0.5 + 0.30 * math.cos(ang), 0.45 + 0.22 * math.sin(ang) }
   end
   kb[#kb + 1] = { 17, 0.5, 0.86 }; kb[#kb + 1] = { 19, 0.5, 0.86 }; kb[#kb + 1] = { 20.4, g[1], g[2] }
-  add({ id = "boss", kind = "boss", key = kb, size = 34 })
+  add({ id = "boss", kind = "boss", key = kb, size = 26 })
 
   -- Main-Tank: Weg an der Seite vorbei an die Rückwand, vor den Boss
   add({ id = "maintank1", kind = "raid", job = "maintank", slot = 1,

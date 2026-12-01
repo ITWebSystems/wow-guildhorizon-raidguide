@@ -4,7 +4,7 @@
 ## Notes: Boss-Guide fuer GuildHorizon: Onyxia als Animation mit Phasen, dazu dein Job je Klasse und Rolle. Benoetigt GuildHorizon.
 ## Notes-deDE: Boss-Guide für GuildHorizon: Onyxia als Animation mit Phasen, dazu dein Job je Klasse und Rolle. Benötigt GuildHorizon.
 ## Author: ITWebSystems
-## Version: 0.1.0
+## Version: 0.1.1
 ## Dependencies: GuildHorizon
 ## LoadOnDemand: 1
 ## SavedVariables: GuildHorizonRaidGuideDB
