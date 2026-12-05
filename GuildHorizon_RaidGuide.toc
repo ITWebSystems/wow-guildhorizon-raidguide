@@ -4,7 +4,7 @@
 ## Notes: Guide fuer GuildHorizon, getrennt nach Raids (Onyxia als Animation mit deinem Job je Klasse) und Dungeons (Scholomance: Eingang, Bosse, Quests, Loot). Benoetigt GuildHorizon.
 ## Notes-deDE: Guide für GuildHorizon, getrennt nach Raids (Onyxia als Animation mit deinem Job je Klasse) und Dungeons (Scholomance: Eingang, Bosse, Quests, Loot). Benötigt GuildHorizon.
 ## Author: ITWebSystems
-## Version: 0.2.1
+## Version: 0.2.2
 ## Dependencies: GuildHorizon
 ## LoadOnDemand: 1
 ## SavedVariables: GuildHorizonRaidGuideDB

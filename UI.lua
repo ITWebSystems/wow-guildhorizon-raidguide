@@ -657,7 +657,7 @@ function S.Create()
 
   -- Kopf
   local hdr = create("Frame", nil, f); hdr:SetSize(WIDTH, 76); hdr:SetPoint("TOPLEFT", f, "TOPLEFT", 0, 0)
-  UI.glow(hdr, "BOTTOM", 16, -3, 0.9)
+  if UI.divider then UI.divider(hdr, 20, -72, 0.9) else UI.glow(hdr, "BOTTOM", 16, -3, 0.9) end
   local logo = hdr:CreateTexture(nil, "ARTWORK"); logo:SetSize(60, 60); logo:SetPoint("TOPLEFT", hdr, "TOPLEFT", 16, -8); logo:SetTexture(LOGO)
   local title = text(hdr, 24, "bone", "LEFT", "display"); title:SetPoint("TOPLEFT", hdr, "TOPLEFT", 86, -14); title:SetText("RaidGuide")
   local slogan = text(hdr, 12, "muted", "LEFT", "display"); slogan:SetPoint("TOPLEFT", hdr, "TOPLEFT", 88, -44); slogan:SetText("Raids und Dungeons")
