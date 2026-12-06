@@ -4,6 +4,7 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/), Versionierung na
 
 ## [Unveröffentlicht]
 ### Geändert
+- Test-Suche nach dem Hauptaddon nur noch in `../wow-guildhorizon-addon` (Ordner umbenannt, vorher auch `../wow-stonefield-addon`).
 - Eigenes Repository `wow-guildhorizon-raidguide` (zuvor Ordner im Repo des Hauptaddons). Tests laden das Hauptaddon aus einem separaten Checkout (`GH_MAIN`). Release-Workflow für ZIP-Entwürfe ergänzt.
 
 ## [0.2.2] – 2026-12-05

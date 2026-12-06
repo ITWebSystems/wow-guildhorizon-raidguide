@@ -1,11 +1,11 @@
 -- Ausfuehren (aus dem Repo-Root):  lua5.1 tests/test_addon.lua
 -- Mock-Tests dieses Zusatz-Addons. Sie laden zusaetzlich das Hauptaddon GuildHorizon (Pflicht-Abhaengigkeit) aus einem Checkout von
--- ITWebSystems/wow-guildhorizon-addon: Pfad per Umgebungsvariable GH_MAIN, sonst ../wow-guildhorizon-addon bzw. ../wow-stonefield-addon.
+-- ITWebSystems/wow-guildhorizon-addon: Pfad per Umgebungsvariable GH_MAIN, sonst ../wow-guildhorizon-addon.
 -- KEIN Ersatz fuer In-Game-Tests (siehe docs/manual-test-checklist.md).
 package.path = "./tests/?.lua;" .. package.path
 local H = require("harness")
 local MAIN
-for _, c in ipairs({ os.getenv("GH_MAIN"), "../wow-guildhorizon-addon", "../wow-stonefield-addon" }) do
+for _, c in ipairs({ os.getenv("GH_MAIN") or "", "../wow-guildhorizon-addon" }) do
   if c and c ~= "" then local f = io.open(c .. "/GuildHorizon/GuildHorizon.toc"); if f then f:close(); MAIN = c; break end end
 end
 assert(MAIN, "Hauptaddon nicht gefunden: GH_MAIN=<Pfad zum Checkout von wow-guildhorizon-addon> setzen")

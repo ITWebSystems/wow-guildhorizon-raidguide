@@ -25,7 +25,7 @@ Zusatz-Addon zu [GuildHorizon](https://github.com/ITWebSystems/wow-guildhorizon-
 | 0.2.2 | ab 0.25.0 | `GuildHorizonAPI` Version 1 |
 
 ## Tests
-`lua5.1 tests/test_addon.lua` – lädt zusätzlich das Hauptaddon aus einem Checkout von [wow-guildhorizon-addon](https://github.com/ITWebSystems/wow-guildhorizon-addon) (`GH_MAIN=<Pfad>` setzen, sonst wird `../wow-guildhorizon-addon` bzw. `../wow-stonefield-addon` gesucht). Das ersetzt keine In-Game-Tests.
+`lua5.1 tests/test_addon.lua` – lädt zusätzlich das Hauptaddon aus einem Checkout von [wow-guildhorizon-addon](https://github.com/ITWebSystems/wow-guildhorizon-addon) (`GH_MAIN=<Pfad>` setzen, sonst wird `../wow-guildhorizon-addon` gesucht). Das ersetzt keine In-Game-Tests.
 
 ## Release
 Git-Tag `vX.Y.Z` löst den Workflow `.github/workflows/release.yml` aus: Tests, ZIP mit Ordner `GuildHorizon_RaidGuide/` an der Wurzel, **Release als Entwurf** (Vorabversion).
