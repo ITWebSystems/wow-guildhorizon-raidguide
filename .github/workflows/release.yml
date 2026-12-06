@@ -1,0 +1,40 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write   # nötig, um das Release anzulegen
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Hauptaddon für die Tests holen
+        uses: actions/checkout@v4
+        with:
+          repository: ITWebSystems/wow-guildhorizon-addon
+          path: main-addon
+
+      - name: Tests
+        run: |
+          sudo apt-get update && sudo apt-get install -y lua5.1
+          GH_MAIN=main-addon lua5.1 tests/test_addon.lua
+
+      - name: ZIP bauen (Ordner GuildHorizon_RaidGuide liegt an der Wurzel der ZIP)
+        run: |
+          mkdir dist
+          zip -r "dist/GuildHorizon_RaidGuide-${GITHUB_REF_GuildHorizon_RaidGuide:-manual}.zip" GuildHorizon_RaidGuide -x "*.DS_Store"
+
+      - name: Release als Entwurf anlegen
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.zip
+          draft: true        # erst nach echten In-Game-Tests veröffentlichen
+          prerelease: true
+          generate_release_notes: true
