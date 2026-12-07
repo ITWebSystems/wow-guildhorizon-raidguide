@@ -4,6 +4,7 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/), Versionierung na
 
 ## [Unveröffentlicht]
 ### Geändert
+- `.pkgmeta`: `manual-changelog` auf `CHANGELOG.md`; das Changelog (neueste Version oben) liegt jetzt im Release-Paket. Der Release-Workflow packt es ebenfalls mit.
 - **`.toc` liegt an der Repo-Wurzel** (kein Unterordner mehr): Repo = Addon. Release-Workflow packt die Wurzel in einen Ordner mit dem Addon-Namen und lässt README/CHANGELOG/VERSION/Doku weg; `.pkgmeta` für andere Packer ergänzt. Die Dateien wurden mit `git mv` verschoben (Historie bleibt).
 - Release-Workflow führt keine Tests mehr aus (nur Packen); Tests laufen lokal über das Tools-Repo.
 - **Repo enthält nur noch das Addon:** `tests/` und `tools/` sind in das Repo [wow-guildhorizon-tools](https://github.com/ITWebSystems/wow-guildhorizon-tools) umgezogen (Ordner `raidguide/`), damit der automatische Packer nur das Addon sieht; hier ignoriert. Tests: `./run-tests.sh raidguide` im Tools-Repo.

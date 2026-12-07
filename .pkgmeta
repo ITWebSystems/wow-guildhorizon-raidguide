@@ -1,9 +1,13 @@
 # Für Packer (z. B. BigWigs-Packager): Repo-Wurzel ist das Addon, Ordnername in der ZIP:
 package-as: GuildHorizon_RaidGuide
 
+# Changelog ins Paket übernehmen (Packager nimmt die ganze Datei, neueste Version steht oben)
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown
+
 ignore:
   - README.md
-  - CHANGELOG.md
   - VERSION
   - docs
   - .github
