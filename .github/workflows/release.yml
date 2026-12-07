@@ -17,7 +17,7 @@ jobs:
       - name: ZIP bauen (Ordner GuildHorizon_RaidGuide liegt an der Wurzel der ZIP)
         run: |
           mkdir dist
-          zip -r "dist/GuildHorizon_RaidGuide-${GITHUB_REF_GuildHorizon_RaidGuide:-manual}.zip" GuildHorizon_RaidGuide -x "*.DS_Store"
+          zip -r "dist/GuildHorizon_RaidGuide-${GITHUB_REF_NAME:-manual}.zip" GuildHorizon_RaidGuide -x "*.DS_Store"
 
       - name: Release als Entwurf anlegen
         if: startsWith(github.ref, 'refs/tags/')
