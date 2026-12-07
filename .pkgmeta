@@ -1,0 +1,9 @@
+# Für Packer (z. B. BigWigs-Packager): Repo-Wurzel ist das Addon, Ordnername in der ZIP:
+package-as: GuildHorizon_RaidGuide
+
+ignore:
+  - README.md
+  - CHANGELOG.md
+  - VERSION
+  - docs
+  - .github

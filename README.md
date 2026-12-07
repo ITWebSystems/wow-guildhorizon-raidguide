@@ -24,11 +24,13 @@ Zusatz-Addon zu [GuildHorizon](https://github.com/ITWebSystems/wow-guildhorizon-
 | --- | --- | --- |
 | 0.2.2 | ab 0.25.0 | `GuildHorizonAPI` Version 1 |
 
+**Repo-Aufbau:** Die Repo-Wurzel *ist* das Addon (`GuildHorizon_RaidGuide.toc` liegt direkt im Wurzelverzeichnis, kein Unterordner). Zum Installieren aus dem Git-Checkout den Repo-Inhalt in einen Ordner `GuildHorizon_RaidGuide/` unter `Interface/AddOns/` kopieren oder besser die ZIP aus den Releases nehmen (enthält den Ordner `GuildHorizon_RaidGuide/`).
+
 ## Tests
-`../wow-guildhorizon-tools/run-tests.sh raidguide` (oder `lua5.1 ../wow-guildhorizon-tools/raidguide/tests/test_addon.lua` im Ordner dieses Repos; Tests und Hilfsskripte liegen im Repo [wow-guildhorizon-tools](https://github.com/ITWebSystems/wow-guildhorizon-tools), nicht hier) – lädt zusätzlich das Hauptaddon aus einem Checkout von [wow-guildhorizon-addon](https://github.com/ITWebSystems/wow-guildhorizon-addon) (`GH_MAIN=<Pfad>` setzen, sonst wird `../wow-guildhorizon-addon` gesucht). Das ersetzt keine In-Game-Tests.
+`../wow-guildhorizon-tools/run-tests.sh raidguide` (Tests und Hilfsskripte liegen im Repo [wow-guildhorizon-tools](https://github.com/ITWebSystems/wow-guildhorizon-tools), nicht hier) – lädt zusätzlich das Hauptaddon aus einem Checkout von [wow-guildhorizon-addon](https://github.com/ITWebSystems/wow-guildhorizon-addon) (über den Staging-Ordner des Tools-Repos, `GH_MAIN` überschreibt). Das ersetzt keine In-Game-Tests.
 
 ## Release
-Git-Tag `vX.Y.Z` löst den Workflow `.github/workflows/release.yml` aus: Tests, ZIP mit Ordner `GuildHorizon_RaidGuide/` an der Wurzel, **Release als Entwurf** (Vorabversion).
+Git-Tag `vX.Y.Z` löst den Workflow `.github/workflows/release.yml` aus: ZIP mit Ordner `GuildHorizon_RaidGuide/` an der Wurzel (Repo-Wurzel = Addon, ohne README/CHANGELOG/Doku; `.pkgmeta` für andere Packer vorhanden), **Release als Entwurf** (Vorabversion).
 
 ## Lizenz
 Noch nicht festgelegt.

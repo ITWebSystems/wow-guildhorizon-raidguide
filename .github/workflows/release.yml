@@ -14,10 +14,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: ZIP bauen (Ordner GuildHorizon_RaidGuide liegt an der Wurzel der ZIP)
+      - name: ZIP bauen (Repo-Wurzel = Addon; in der ZIP liegt der Ordner GuildHorizon_RaidGuide)
         run: |
-          mkdir dist
-          zip -r "dist/GuildHorizon_RaidGuide-${GITHUB_REF_NAME:-manual}.zip" GuildHorizon_RaidGuide -x "*.DS_Store"
+          mkdir -p "dist/stage/GuildHorizon_RaidGuide"
+          rsync -a --exclude='.git' --exclude='.github' --exclude='.gitignore' --exclude='.pkgmeta' \
+            --exclude='dist' --exclude='docs' --exclude='README.md' --exclude='CHANGELOG.md' --exclude='VERSION' \
+            --exclude='*.zip' --exclude='.DS_Store' ./ "dist/stage/GuildHorizon_RaidGuide/"
+          (cd dist/stage && zip -r "../GuildHorizon_RaidGuide-${GITHUB_REF_NAME:-manual}.zip" "GuildHorizon_RaidGuide")
 
       - name: Release als Entwurf anlegen
         if: startsWith(github.ref, 'refs/tags/')
