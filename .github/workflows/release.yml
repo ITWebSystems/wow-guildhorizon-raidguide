@@ -14,17 +14,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Hauptaddon für die Tests holen
-        uses: actions/checkout@v4
-        with:
-          repository: ITWebSystems/wow-guildhorizon-addon
-          path: main-addon
-
-      - name: Tests
-        run: |
-          sudo apt-get update && sudo apt-get install -y lua5.1
-          GH_MAIN=main-addon lua5.1 tests/test_addon.lua
-
       - name: ZIP bauen (Ordner GuildHorizon_RaidGuide liegt an der Wurzel der ZIP)
         run: |
           mkdir dist

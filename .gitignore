@@ -1,4 +1,7 @@
 *.zip
+dist/
 .idea/
 .vscode/
-dist/
+# Nur das Addon gehört ins Repo; Tests und Hilfsskripte liegen in wow-guildhorizon-tools.
+/tests/
+/tools/

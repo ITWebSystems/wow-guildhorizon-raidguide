@@ -4,6 +4,8 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/), Versionierung na
 
 ## [Unveröffentlicht]
 ### Geändert
+- Release-Workflow führt keine Tests mehr aus (nur Packen); Tests laufen lokal über das Tools-Repo.
+- **Repo enthält nur noch das Addon:** `tests/` und `tools/` sind in das Repo [wow-guildhorizon-tools](https://github.com/ITWebSystems/wow-guildhorizon-tools) umgezogen (Ordner `raidguide/`), damit der automatische Packer nur das Addon sieht; hier ignoriert. Tests: `./run-tests.sh raidguide` im Tools-Repo.
 - Test-Suche nach dem Hauptaddon nur noch in `../wow-guildhorizon-addon` (Ordner umbenannt, vorher auch `../wow-stonefield-addon`).
 - Eigenes Repository `wow-guildhorizon-raidguide` (zuvor Ordner im Repo des Hauptaddons). Tests laden das Hauptaddon aus einem separaten Checkout (`GH_MAIN`). Release-Workflow für ZIP-Entwürfe ergänzt.
 
